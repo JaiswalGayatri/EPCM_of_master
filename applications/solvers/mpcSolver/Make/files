@@ -1,0 +1,3 @@
+mpcSolver.C
+
+EXE=$(MPC_APP_DIR)/$(WM_OPTIONS)/mpcSolver

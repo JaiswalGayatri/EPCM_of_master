@@ -1,0 +1,53 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.3.x                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      particleProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+numberOfParticles       1;
+
+injectionMethod         fixed; //random
+
+fixedParticlePositions  particlePositions;
+fixedParticleVelocities  particleVelocities;
+
+wallInteraction
+{
+    type    sticking; //hardSphere
+    //mu0     0.1;
+    //en      0.97;
+    //beta0   0.33;
+}
+
+particleProperties
+{
+    diameter    3000e-6; // m
+    density     2505; // kg/m3
+    shape       sphere;
+}
+
+forces
+{
+    drag
+    {
+        type Beetstra;
+        interpolation nearestNeighbour;
+    }
+}
+
+alphaFieldWeighting nearestNeighbour;
+
+momentumExchangeFieldWeighting nearestNeighbour;
+alphaMin 0.1;

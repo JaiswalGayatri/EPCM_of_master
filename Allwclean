@@ -1,0 +1,10 @@
+#!/bin/sh
+cd ${0%/*} || exit 1    # run from this directory
+
+# build MPC libraries and applications
+src/Allwclean $*
+applications/Allwclean $*
+
+rm -rf bin/*
+
+# ----------------------------------------------------------------- end-of-file

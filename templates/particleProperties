@@ -1,0 +1,116 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.3.x                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      particleProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Particle properties file for MPC code
+// Author: Jeroen Hofman <j.hofman@tue.nl>
+// Bullshit header above because I am too lazy to write my own dictionary reader
+
+numberOfParticles       24750;
+
+// Specifies the injection method, either random or fixed
+// random requires numberOfParticles (above) to be set
+// DEFAULT (if omitted): random
+injectionMethod         random; //fixed
+
+// If injection method is fixed, specify the particle positions here
+// This will overwrite numberOfParticles above
+// Particles outside the domain will be discarded
+//fixedParticlePositions  particlePositions;
+
+// Optional initial velocities of the particles
+// Must match in length with the fixedParticlePositions
+// DEFAULT (if omitted): velocity set to 0
+//fixedParticleVelocities particleVelocities;
+
+// Specify wall interaction mechanics
+// Sticking type lets particles stick to a wall (not very useful)
+// HardSphere type defines a hard-sphere model
+// For hardSphere also mu0, en and beta0 should be defined 
+//
+//
+// BF 26.02.2016 Sub dictionary in the particleProperties dictionary
+// BF 26.02.2016 wallInteraction is a sub directory that is read in with the wallContactForce header file
+wallInteraction
+{
+    particlesOnWallX false; //particles allowed with CoM on wall
+    particlesOnWallY false; //particles allowed with CoM on wall
+    particlesOnWallZ false; //particles allowed with CoM on wall
+    type    hardSphere; //sticking
+    mu0     0.0; // particle-wall coefficient of friction
+    en      1.0; // particle-wall coefficient of normal restitution
+    beta0   1.0; // particle-wall coefficient of tangential restitution
+}
+
+// Properties for all particles
+// Volume and mass are inferred from these values
+particleProperties
+{
+    diameter    300e-6; // m
+    density     2505; // kg/m3
+    shape       sphere; // only sphere is allowed
+}
+
+// Force switches
+// If a force is omitted it is not included
+// The drag force can be set to work in 1 way only
+// by turning the coupling to the particle motion off
+forces
+{
+    gravity;
+    drag
+    {
+        type ErgunWenYu; // Beetstra
+        fluidToParticleCoupling on; // off
+        interpolation cellPoint; // nearestNeighbour/trilinear
+    }
+    pressureGradient;
+    particlePressureGradient
+    {
+        type LunHarrisCrightonIntegral; // HarrisCrightonDeriv/HarrisCrightonIntegral/LunIntegral
+        interpolation constantDifference; // cellPoint/nearestNeighbour/trilinear
+        pStar 100; // Harris crighton type pressures only
+        beta 2; // Harris Crighton type pressures only
+        epsilonMax 0.6;
+        epsPressureCutoff 0.55; // cutoff point for Harris Crighton-type pressures
+        e 0.9; // restitution coefficient, Lun type pressure only
+    }
+    particleViscosity
+    {
+        e 1.0;  // restitution coefficient
+        epsilonMax 0.6;    // Not sure what this is yet   
+        interpolation trilinear; // nearestNeighbour/cellPoint
+    }
+}
+
+
+// Specify the construction of average particle velocity field
+// and associated fields like granular temperature
+particleVelocityFieldWeighting inverseTrilinear; // nearestNeighbour
+
+// Specify the method of constructing
+// the porosity field from Lagrangian
+// particle positions.
+alphaFieldWeighting inverseTrilinear; // nearestNeighbour
+
+// Minimum void fraction for fluid phase, if chosen too low 
+// (<0.1) the flow solver will crash
+alphaMin 0.1;
+
+// Specify the smearing of the momentum
+// exchange term from the Lagriangian to
+// the Eulerian grid
+momentumExchangeFieldWeighting nearestNeighbour; // inverseTrilinear

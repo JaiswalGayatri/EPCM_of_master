@@ -1,0 +1,38 @@
+#---------------------------------------------------------------------------#
+# MPC environment setup
+#---------------------------------------------------------------------------#
+
+# Base directory for MPC applications
+export MPC_APP_DIR="$MPC_INSTALL_DIR/bin"
+
+#---------------------------------------------------------------------------#
+# Clean existing PATH entries
+#---------------------------------------------------------------------------#
+
+CLEANED_PATH=$(foamCleanPath "$PATH" \
+    "$MPC_APP_DIR/linux64GccDPOpt" \
+    "$MPC_APP_DIR/linux64GccDPDebug")
+
+CLEANED_LD_PATH=$(foamCleanPath "$LD_LIBRARY_PATH" \
+    "$MPC_APP_DIR/linux64GccDPOpt" \
+    "$MPC_APP_DIR/linux64GccDPDebug")
+
+#---------------------------------------------------------------------------#
+# Select build configuration
+#---------------------------------------------------------------------------#
+
+if [ "$WM_OPTIONS" = "linux64GccDPOpt" ]; then
+    BUILD_DIR="linux64GccDPOpt"
+else
+    BUILD_DIR="linux64GccDPDebug"
+fi
+
+#---------------------------------------------------------------------------#
+# Update environment variables
+#---------------------------------------------------------------------------#
+
+export PATH="$CLEANED_PATH:$MPC_APP_DIR/$BUILD_DIR"
+export LD_LIBRARY_PATH="$CLEANED_LD_PATH:$MPC_APP_DIR/$BUILD_DIR"
+export MPC_LIBBIN="$MPC_APP_DIR/$BUILD_DIR"
+
+#---------------------------------------------------------------------------#

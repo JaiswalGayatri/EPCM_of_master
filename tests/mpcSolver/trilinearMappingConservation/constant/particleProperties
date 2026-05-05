@@ -1,0 +1,74 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2.3.x                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.org                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      particleProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Particle properties file for MPC code
+// Author: Jeroen Hofman <j.hofman@tue.nl>
+// Bullshit header above because I am too lazy to write my own dictionary reader
+
+numberOfParticles       1;
+
+injectionMethod         fixed; //random
+
+fixedParticlePositions  particlePositions;
+
+wallInteraction
+{
+    type    hardSphere; 
+    mu0     0.1; // particle-wall coefficient of friction
+    en      0.97; // particle-wall coefficient of normal restitution
+    beta0   0.33; // particle-wall coefficient of tangential restitution
+}
+
+// Properties for all particles
+// Volume and mass are inferred from these values
+particleProperties
+{
+    diameter    2500e-6; // m
+    density     2506; // kg/m3
+    shape       sphere;
+}
+
+// Force switches
+// If a force is omitted it is not included
+// The drag force can be set to work in 1 way only
+// by turning the coupling to the particle motion off
+forces
+{
+    gravity;
+    drag
+    {
+        type ErgunWenYu; //Beetstra
+        fluidToParticleCoupling on; //off
+        interpolation trilinear; //cellPoint
+    }
+    pressureGradient
+    {
+        interpolation trilinear; //cellPoint
+    }
+    particlePressureGradient
+    {
+        interpolation trilinear;
+        pStar 100;
+        beta 2;
+        epsilonMax 0.6;
+    }
+}
+
+alphaFieldWeighting inverseTrilinear;
+alphaMin 0.1;
+
+momentumExchangeFieldWeighting inverseTrilinear;
